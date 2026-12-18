@@ -6,6 +6,12 @@ VerificaRacks Pro usa el starter gestionado React/Express/tRPC/Drizzle. La inter
 
 La primera iteración mantiene el flujo usable en frontend para validar producto: catálogo, configurador APR y cálculo reproducible. Fabricantes, familias, sistemas y componentes ya viven en `drizzle/schema.ts`, la migración `0001_nostalgic_gorgon.sql` y procedimientos tRPC; las lecturas son consultables y las escrituras CRUD requieren sesión autenticada. Las tablas parten vacías para conservar la regla de no inventar capacidades ni procedencias.
 
+## Despliegue local independiente
+
+La distribución de oficina se ejecuta en cada PC Windows 10/11 mediante Docker Desktop. `docker-compose.yml` levanta un contenedor de aplicación y un contenedor MariaDB con el volumen persistente `verificaracks_db`; al iniciar, la aplicación aplica las migraciones Drizzle y queda disponible en `http://localhost:3000`.
+
+El modo local se activa con `LOCAL_AUTH_ENABLED=true`. Usa un secreto JWT y una contraseña de oficina definidos en `.env`, cookie HTTP-only `SameSite=Lax` compatible con localhost y un usuario administrador local. El modo Manus/OAuth gestionado se conserva separado para preview y desarrollo. No se sincronizan datos entre PCs: cada instalación se alimenta y respalda de forma independiente.
+
 ## Dirección visual elegida
 
 **Movimiento:** instrumentación industrial editorial, sobria y de alta legibilidad.

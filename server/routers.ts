@@ -1,5 +1,9 @@
 import { COOKIE_NAME } from "@shared/const";
+import { timingSafeEqual } from "crypto";
 import { getSessionCookieOptions } from "./_core/cookies";
+import { ENV } from "./_core/env";
+import { sdk } from "./_core/sdk";
+import * as db from "./db";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
@@ -48,6 +52,27 @@ export const appRouter = router({
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
+    localLogin: publicProcedure.input(z.object({ password: z.string().min(1).max(200) })).mutation(async ({ input, ctx }) => {
+      if (!ENV.localAuthEnabled || !ENV.localOfficePassword) {
+        throw new Error("La autenticación local no está configurada");
+      }
+      const supplied = Buffer.from(input.password);
+      const expected = Buffer.from(ENV.localOfficePassword);
+      if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
+        throw new Error("Contraseña incorrecta");
+      }
+      await db.upsertUser({
+        openId: ENV.localAdminOpenId,
+        name: "Administrador de oficina",
+        loginMethod: "local",
+        teamRole: "admin",
+        role: "admin",
+        lastSignedIn: new Date(),
+      });
+      const token = await sdk.createSessionToken(ENV.localAdminOpenId, { name: "Administrador de oficina" });
+      ctx.res.cookie(COOKIE_NAME, token, { ...getSessionCookieOptions(ctx.req), maxAge: 1000 * 60 * 60 * 24 * 365 });
+      return { success: true } as const;
+    }),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });

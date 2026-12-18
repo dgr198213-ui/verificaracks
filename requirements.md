@@ -18,6 +18,15 @@ VerificaRacks Pro es una herramienta interna de GSA para centralizar conocimient
 
 Fabricantes, familias, sistemas y componentes tienen tablas Drizzle/MySQL y procedimientos tRPC. El listado es consultable desde la interfaz; las altas, ediciones y eliminaciones de fabricantes y componentes requieren sesión autenticada. Los registros no se rellenan automáticamente con valores del PDF: la base parte vacía para evitar inventar datos técnicos.
 
+## Instalación local independiente por PC
+
+- Cada PC Windows 10/11 tendrá su propia instalación de la aplicación y su propia base de datos local.
+- La aplicación se usará desde el navegador en `http://localhost:3000`.
+- El uso diario no dependerá de Internet ni de Manus.
+- El acceso al catálogo y sus mutaciones CRUD requerirá autenticación local por contraseña de oficina.
+- Los datos no se sincronizarán automáticamente entre equipos; el usuario alimentará manualmente cada catálogo.
+- Cada equipo tendrá procedimientos documentados de backup y restauración.
+
 ## Reglas técnicas no negociables
 
 - No emitir capacidades globales de bastidor, montante, anclaje o losa sin datos y método específicos.

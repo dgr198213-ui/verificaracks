@@ -552,6 +552,14 @@ export class SDKServer {
       throw ForbiddenError("Invalid session cookie");
     }
 
+    const signedInAt = new Date();
+    if (ENV.localAuthEnabled && session.openId === ENV.localAdminOpenId) {
+      const localUser = await db.getUserByOpenId(ENV.localAdminOpenId);
+      if (!localUser) throw ForbiddenError("Local user not found");
+      await db.upsertUser({ openId: localUser.openId, lastSignedIn: signedInAt });
+      return { ...localUser, role: "admin", teamRole: "admin" };
+    }
+
     if (session.openId.startsWith(CRON_OPEN_ID_PREFIX)) {
       const userInfo = await this.getUserInfoWithJwt(sessionToken ?? "");
       const taskUid = userInfo.taskUid ?? null;
@@ -562,7 +570,6 @@ export class SDKServer {
     }
 
     const sessionUserId = session.openId;
-    const signedInAt = new Date();
     let user = await db.getUserByOpenId(sessionUserId);
     let didFirstSync = false;
     let needsReread = false;

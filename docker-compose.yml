@@ -1,0 +1,36 @@
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-verificaracks}
+      MARIADB_USER: ${MARIADB_USER:-verificaracks}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?Define MARIADB_PASSWORD en .env}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Define MARIADB_ROOT_PASSWORD en .env}
+    volumes:
+      - verificaracks_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h localhost -u root -p$${MARIADB_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: mysql://${MARIADB_USER:-verificaracks}:${MARIADB_PASSWORD}@db:3306/${MARIADB_DATABASE:-verificaracks}
+      NODE_ENV: production
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    command: ["sh", "-c", "pnpm db:migrate && pnpm start"]
+
+volumes:
+  verificaracks_db:
+    name: verificaracks_db
