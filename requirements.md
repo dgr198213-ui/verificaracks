@@ -1,0 +1,28 @@
+# Requisitos de VerificaRacks Pro
+
+## Producto
+
+VerificaRacks Pro es una herramienta interna de GSA para centralizar conocimiento técnico multimarca de sistemas de almacenamiento industrial y apoyar cálculos de capacidades de carga con trazabilidad documental.
+
+## Primera entrega
+
+- Panel de control con fabricantes, sistemas, cargas declaradas y cálculos recientes.
+- Catálogo organizado por fabricantes, familias, modelos, componentes, tablas de carga y documentación.
+- Configurador guiado para una instalación de estantería convencional para palets (APR).
+- Motor APR preliminar con comprobaciones aisladas de flexión, cortante y flecha de largueros.
+- Resultados separados entre datos declarados, resultados calculados y estados pendientes de verificación.
+- Advertencias visibles cuando faltan propiedades, fuentes o comprobaciones globales.
+- Preparación para historial de cálculos, informes técnicos y conexión posterior con base de datos.
+
+## Reglas técnicas no negociables
+
+- No emitir capacidades globales de bastidor, montante, anclaje o losa sin datos y método específicos.
+- No inventar, extrapolar ni completar tablas de fabricantes sin fuente y condiciones de aplicación.
+- Todo valor técnico debe conservar procedencia, revisión, página y estado documental.
+- Las familias sin adaptador de cálculo específico permanecen en modo documental.
+- La marca ficticia o demostrativa debe ser visible y nunca confundirse con un producto real.
+- El motor preliminar no equivale a proyecto, certificación ni validación normativa.
+
+## Fuente incorporada
+
+El PDF técnico adjunto sirve como referencia de requisitos y criterios a revisar, pero sus valores no se cargan como datos validados de fabricante automáticamente. La información de fabricantes y capacidades debe incorporarse con evidencia primaria verificable.

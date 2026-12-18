@@ -1,0 +1,25 @@
+# Arquitectura y diseño
+
+## Arquitectura
+
+VerificaRacks Pro usa el starter gestionado React/Express/tRPC/Drizzle. La interfaz inicial vive en `client/src/pages/Home.tsx` y mantiene un motor de dominio separado en `client/src/lib/apr-engine.ts`. El servidor y Drizzle quedan preparados para persistir fabricantes, componentes, evidencias, tablas de carga, configuraciones y ejecuciones sin mezclar datos de demostración con datos validados.
+
+La primera iteración mantiene el flujo usable en frontend para validar producto: catálogo demostrativo explícito, configurador APR y cálculo reproducible. La siguiente iteración debe extraer las entidades a `drizzle/schema.ts`, procedimientos tRPC protegidos y migraciones aisladas, verificando escrituras sobre un entorno de pruebas antes de tocar datos gestionados.
+
+## Dirección visual elegida
+
+**Movimiento:** instrumentación industrial editorial, sobria y de alta legibilidad.
+
+**Principios:** jerarquía tipográfica fuerte, densidad de oficina sin ruido, estados técnicos inequívocos y acciones concentradas en el flujo de verificación.
+
+**Color:** base marfil fría y grafito para lectura prolongada; azul petróleo como firma de confianza; ámbar reservado para pendientes y alertas técnicas; verde únicamente para estados verificados.
+
+**Layout:** navegación lateral persistente y paneles apilados con una columna de trabajo amplia; el configurador se comporta como una hoja técnica guiada, no como un formulario interminable.
+
+**Firma:** línea de estado monoespaciada, etiquetas de procedencia y tarjetas con una franja lateral de color según DECLARADO/CALCULADO/VERIFICADO.
+
+**Interacción:** cada acción debe revelar el estado, la fuente o la limitación que cambia. No hay animaciones decorativas; solo transiciones cortas para expansión, selección y feedback de cálculo.
+
+**Tipografía:** Inter para lectura y títulos; IBM Plex Mono para unidades, estados, códigos de método y cifras.
+
+**Esencia:** “capacidad con evidencia” para técnicos de oficina que necesitan consultar, comparar y justificar sin perder el origen del dato.

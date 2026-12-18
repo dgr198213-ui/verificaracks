@@ -1,0 +1,8 @@
+{
+  "routes": [
+    { "path": "/", "title": "Panel de control" },
+    { "path": "/configurador", "title": "Configurador y cálculo" },
+    { "path": "/catalogo", "title": "Catálogo técnico" },
+    { "path": "/trazabilidad", "title": "Trazabilidad" }
+  ]
+}
