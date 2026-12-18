@@ -13,11 +13,15 @@ import {
   Menu,
   PackageSearch,
   PanelLeftClose,
+  Pencil,
+  Plus,
   ShieldCheck,
   TableProperties,
+  Trash2,
   X,
 } from "lucide-react";
 import { calculateApr, type AprInputs, type AprResult } from "@/lib/apr-engine";
+import { trpc } from "@/lib/trpc";
 
 const nav = [
   ["panel", "Panel de control", LayoutDashboard],
@@ -122,8 +126,38 @@ function Dashboard({ setView }: { setView: (view: View) => void }) {
 
 function Catalog() {
   const [query, setQuery] = useState("");
-  const filtered = manufacturers.filter((item) => `${item.name} ${item.family}`.toLowerCase().includes(query.toLowerCase()));
-  return <><div className="page-header"><div><span className="eyebrow">BASE DE CONOCIMIENTO</span><h1>Catálogo técnico</h1><p>La aplicación separa fabricantes, familias y documentos antes de permitir un cálculo.</p></div><div className="catalog-count"><Factory size={18} /><b>2</b><span>fabricantes en revisión</span></div></div><div className="catalog-toolbar"><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar fabricante, familia o referencia…" /> <button className="button-secondary"><BookOpen size={15} /> Biblioteca documental</button></div><div className="catalog-layout"><section className="panel"><div className="panel-head"><div><h2>Fabricantes y proveedores</h2><p>Los estados de verificación son explícitos.</p></div></div><div className="table-wrap"><table><thead><tr><th>Fabricante</th><th>Familia principal</th><th>Estado</th><th>Alcance</th></tr></thead><tbody>{filtered.map((item) => <tr key={item.name}><td><b>{item.name}</b><small>Registro técnico interno</small></td><td>{item.family}</td><td><Status tone={item.tone === "demo" ? "demo" : "pending"}>{item.status}</Status></td><td>{item.tone === "demo" ? "No usar para diseño" : "Sin tabla de carga asociada"}</td></tr>)}</tbody></table></div></section><aside className="panel family-panel"><div className="panel-head"><div><h2>Familias contempladas</h2><p>Sin motor específico, modo documental.</p></div></div>{families.map((family, index) => <div className="family-row" key={family}><span>{String(index + 1).padStart(2, "0")}</span><b>{family}</b><Status tone={index === 0 ? "calculated" : "neutral"}>{index === 0 ? "APR" : "DOCUMENTAL"}</Status></div>)}</aside></div></>;
+  const [showManufacturerForm, setShowManufacturerForm] = useState(false);
+  const [showComponentForm, setShowComponentForm] = useState(false);
+  const [editingManufacturer, setEditingManufacturer] = useState<number | null>(null);
+  const [editingComponent, setEditingComponent] = useState<number | null>(null);
+  const [manufacturerName, setManufacturerName] = useState("");
+  const [componentReference, setComponentReference] = useState("");
+  const [componentManufacturerId, setComponentManufacturerId] = useState("");
+  const catalog = trpc.catalog.list.useQuery();
+  const utils = trpc.useUtils();
+  const createManufacturer = trpc.catalog.createManufacturer.useMutation({ onSuccess: () => { void utils.catalog.list.invalidate(); setShowManufacturerForm(false); setManufacturerName(""); } });
+  const updateManufacturer = trpc.catalog.updateManufacturer.useMutation({ onSuccess: () => { void utils.catalog.list.invalidate(); setEditingManufacturer(null); } });
+  const deleteManufacturer = trpc.catalog.deleteManufacturer.useMutation({ onSuccess: () => void utils.catalog.list.invalidate() });
+  const createComponent = trpc.catalog.createComponent.useMutation({ onSuccess: () => { void utils.catalog.list.invalidate(); setShowComponentForm(false); setComponentReference(""); } });
+  const updateComponent = trpc.catalog.updateComponent.useMutation({ onSuccess: () => { void utils.catalog.list.invalidate(); setEditingComponent(null); } });
+  const deleteComponent = trpc.catalog.deleteComponent.useMutation({ onSuccess: () => void utils.catalog.list.invalidate() });
+  const data = catalog.data;
+  const manufacturersRows = data?.manufacturers ?? [];
+  const componentsRows = data?.components ?? [];
+  const filteredManufacturers = manufacturersRows.filter((item) => `${item.brandName} ${item.country ?? ""}`.toLowerCase().includes(query.toLowerCase()));
+  const filteredComponents = componentsRows.filter((item) => `${item.reference} ${item.componentType}`.toLowerCase().includes(query.toLowerCase()));
+  const submitManufacturer = () => {
+    if (!manufacturerName.trim()) return;
+    if (editingManufacturer) updateManufacturer.mutate({ id: editingManufacturer, data: { brandName: manufacturerName, verificationStatus: "pendiente" } });
+    else createManufacturer.mutate({ brandName: manufacturerName, verificationStatus: "pendiente", isDemo: 0 });
+  };
+  const submitComponent = () => {
+    if (!componentReference.trim() || !componentManufacturerId) return;
+    const payload = { manufacturerId: Number(componentManufacturerId), componentType: "larguero" as const, reference: componentReference, revision: "1.0", geometry: "{}", mechanicalProperties: "{}", verificationStatus: "pendiente" as const };
+    if (editingComponent) updateComponent.mutate({ id: editingComponent, data: payload });
+    else createComponent.mutate(payload);
+  };
+  return <><div className="page-header"><div><span className="eyebrow">BASE DE CONOCIMIENTO · DATOS GESTIONADOS</span><h1>Catálogo técnico</h1><p>Fabricantes y componentes persistidos en MySQL gestionado, con operaciones CRUD autenticadas y estados documentales.</p></div><div className="catalog-count"><Factory size={18} /><b>{manufacturersRows.length}</b><span>fabricantes en base de datos</span></div></div><div className="catalog-toolbar"><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar fabricante, componente o referencia…" /><button className="button-primary" onClick={() => setShowManufacturerForm((value) => !value)}><Plus size={15} /> Nuevo fabricante</button><button className="button-secondary" onClick={() => setShowComponentForm((value) => !value)}><Plus size={15} /> Nuevo componente</button></div>{catalog.isLoading ? <div className="panel empty-result"><Database size={26} /><b>Cargando catálogo gestionado…</b></div> : catalog.error ? <div className="notice notice-warning"><AlertTriangle size={18} /><div><b>No se ha podido leer la base de datos</b><p>{catalog.error.message}</p></div></div> : <div className="catalog-layout"><section className="panel"><div className="panel-head"><div><h2>Fabricantes y proveedores</h2><p>{manufacturersRows.length} registros reales · altas, edición y borrado protegidos.</p></div></div>{showManufacturerForm || editingManufacturer ? <div className="inline-form"><Field label="Nombre comercial" value={manufacturerName} onChange={setManufacturerName} placeholder="POLYPAL" /><button className="button-primary" onClick={submitManufacturer}>{editingManufacturer ? "Guardar cambios" : "Crear fabricante"}</button><button className="button-secondary" onClick={() => { setShowManufacturerForm(false); setEditingManufacturer(null); setManufacturerName(""); }}>Cancelar</button></div> : null}<div className="table-wrap"><table><thead><tr><th>Fabricante</th><th>País</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{filteredManufacturers.map((item) => <tr key={item.id}><td><b>{item.brandName}</b><small>{item.isDemo ? "Registro de demostración" : "Registro gestionado"}</small></td><td>{item.country ?? "—"}</td><td><Status tone={item.verificationStatus === "verificado" ? "verified" : item.isDemo ? "demo" : "pending"}>{item.verificationStatus.toUpperCase()}</Status></td><td><div className="row-actions"><button className="icon-button" title="Editar" onClick={() => { setEditingManufacturer(item.id); setManufacturerName(item.brandName); }}><Pencil size={14} /></button><button className="icon-button danger" title="Eliminar" onClick={() => deleteManufacturer.mutate({ id: item.id })}><Trash2 size={14} /></button></div></td></tr>)}{filteredManufacturers.length === 0 ? <tr><td colSpan={4}>Todavía no hay fabricantes gestionados.</td></tr> : null}</tbody></table></div></section><aside className="panel family-panel"><div className="panel-head"><div><h2>Componentes estructurales</h2><p>{componentsRows.length} referencias persistidas.</p></div></div>{showComponentForm || editingComponent ? <div className="inline-form"><Field label="Referencia" value={componentReference} onChange={setComponentReference} placeholder="M520-2700" /><label className="field"><span>Fabricante</span><select value={componentManufacturerId} onChange={(e) => setComponentManufacturerId(e.target.value)}><option value="">Seleccionar…</option>{manufacturersRows.map((item) => <option key={item.id} value={item.id}>{item.brandName}</option>)}</select></label><button className="button-primary" onClick={submitComponent}>{editingComponent ? "Guardar" : "Crear componente"}</button><button className="button-secondary" onClick={() => { setShowComponentForm(false); setEditingComponent(null); setComponentReference(""); }}>Cancelar</button></div> : null}{filteredComponents.map((item) => <div className="family-row" key={item.id}><span>{item.id}</span><div><b>{item.reference}</b><small>{item.componentType} · rev. {item.revision}</small></div><div className="row-actions"><button className="icon-button" onClick={() => { setEditingComponent(item.id); setComponentReference(item.reference); setComponentManufacturerId(String(item.manufacturerId)); }}><Pencil size={13} /></button><button className="icon-button danger" onClick={() => deleteComponent.mutate({ id: item.id })}><Trash2 size={13} /></button></div></div>)}{filteredComponents.length === 0 ? <div className="empty-result"><TableProperties size={25} /><span>No hay componentes que coincidan.</span></div> : null}</aside></div>}</>;
 }
 
 function Configurator() {

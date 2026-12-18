@@ -1,7 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
-import { InsertUser, users } from "../drizzle/schema";
+import { components, InsertComponent, InsertManufacturer, manufacturers, storageSystems, systemFamilies, InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 // The managed database closes a connection after about 340 seconds without
@@ -212,4 +212,60 @@ export async function updateUserTeamRole(
   return { updated: getAffectedRows(result) === 1 };
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function listCatalog() {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const [manufacturerRows, familyRows, systemRows, componentRows] = await Promise.all([
+    db.select().from(manufacturers),
+    db.select().from(systemFamilies),
+    db.select().from(storageSystems),
+    db.select().from(components),
+  ]);
+  return { manufacturers: manufacturerRows, families: familyRows, systems: systemRows, components: componentRows };
+}
+
+export async function createManufacturer(input: InsertManufacturer) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const result = await db.insert(manufacturers).values(input);
+  return { id: Number(result[0].insertId) };
+}
+
+export async function updateManufacturer(id: number, input: Partial<InsertManufacturer>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.update(manufacturers).set(input).where(eq(manufacturers.id, id));
+  return { id };
+}
+
+export async function deleteManufacturer(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const linked = await db.select({ id: storageSystems.id }).from(storageSystems).where(eq(storageSystems.manufacturerId, id)).limit(1);
+  if (linked.length > 0) throw new Error("No se puede eliminar un fabricante con sistemas vinculados");
+  const linkedComponents = await db.select({ id: components.id }).from(components).where(eq(components.manufacturerId, id)).limit(1);
+  if (linkedComponents.length > 0) throw new Error("No se puede eliminar un fabricante con componentes vinculados");
+  await db.delete(manufacturers).where(eq(manufacturers.id, id));
+  return { id };
+}
+
+export async function createComponent(input: InsertComponent) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const result = await db.insert(components).values(input);
+  return { id: Number(result[0].insertId) };
+}
+
+export async function updateComponent(id: number, input: Partial<InsertComponent>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.update(components).set(input).where(eq(components.id, id));
+  return { id };
+}
+
+export async function deleteComponent(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.delete(components).where(eq(components.id, id));
+  return { id };
+}

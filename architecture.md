@@ -4,7 +4,7 @@
 
 VerificaRacks Pro usa el starter gestionado React/Express/tRPC/Drizzle. La interfaz inicial vive en `client/src/pages/Home.tsx` y mantiene un motor de dominio separado en `client/src/lib/apr-engine.ts`. El servidor y Drizzle quedan preparados para persistir fabricantes, componentes, evidencias, tablas de carga, configuraciones y ejecuciones sin mezclar datos de demostración con datos validados.
 
-La primera iteración mantiene el flujo usable en frontend para validar producto: catálogo demostrativo explícito, configurador APR y cálculo reproducible. La siguiente iteración debe extraer las entidades a `drizzle/schema.ts`, procedimientos tRPC protegidos y migraciones aisladas, verificando escrituras sobre un entorno de pruebas antes de tocar datos gestionados.
+La primera iteración mantiene el flujo usable en frontend para validar producto: catálogo, configurador APR y cálculo reproducible. Fabricantes, familias, sistemas y componentes ya viven en `drizzle/schema.ts`, la migración `0001_nostalgic_gorgon.sql` y procedimientos tRPC; las lecturas son consultables y las escrituras CRUD requieren sesión autenticada. Las tablas parten vacías para conservar la regla de no inventar capacidades ni procedencias.
 
 ## Dirección visual elegida
 

@@ -14,6 +14,10 @@ VerificaRacks Pro es una herramienta interna de GSA para centralizar conocimient
 - Advertencias visibles cuando faltan propiedades, fuentes o comprobaciones globales.
 - Preparación para historial de cálculos, informes técnicos y conexión posterior con base de datos.
 
+## Catálogo gestionado implementado
+
+Fabricantes, familias, sistemas y componentes tienen tablas Drizzle/MySQL y procedimientos tRPC. El listado es consultable desde la interfaz; las altas, ediciones y eliminaciones de fabricantes y componentes requieren sesión autenticada. Los registros no se rellenan automáticamente con valores del PDF: la base parte vacía para evitar inventar datos técnicos.
+
 ## Reglas técnicas no negociables
 
 - No emitir capacidades globales de bastidor, montante, anclaje o losa sin datos y método específicos.
