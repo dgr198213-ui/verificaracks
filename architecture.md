@@ -12,6 +12,10 @@ La distribución de oficina se ejecuta en cada PC Windows 10/11 mediante Docker 
 
 El modo local se activa con `LOCAL_AUTH_ENABLED=true`. Usa un secreto JWT y una contraseña de oficina definidos en `.env`, cookie HTTP-only `SameSite=Lax` compatible con localhost y un usuario administrador local. El modo Manus/OAuth gestionado se conserva separado para preview y desarrollo. No se sincronizan datos entre PCs: cada instalación se alimenta y respalda de forma independiente.
 
+## Motores de cálculo
+
+El motor APR anterior (`APR_PRELIMINAR`) se conserva para comprobaciones aisladas de largueros. El libro `motor_calculo_estanterias.xlsx` se implementa como motor separado (`ESTANTERIAS_EN15512_EXCEL`, versión `1.0.0`) en `client/src/lib/rack-engine.ts`, con fórmulas explícitas, identificadores de comprobación, unidades, referencias de hoja/celda y advertencias de uso preliminar. La interfaz del configurador usa este nuevo motor y mantiene las tablas de tolerancias y holguras como datos de consulta, no como evidencias de fabricante.
+
 ## Dirección visual elegida
 
 **Movimiento:** instrumentación industrial editorial, sobria y de alta legibilidad.

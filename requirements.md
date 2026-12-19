@@ -27,6 +27,13 @@ Fabricantes, familias, sistemas y componentes tienen tablas Drizzle/MySQL y proc
 - Los datos no se sincronizarán automáticamente entre equipos; el usuario alimentará manualmente cada catálogo.
 - Cada equipo tendrá procedimientos documentados de backup y restauración.
 
+## Motor de cálculo de estanterías incorporado
+
+- El motor `ESTANTERIAS_EN15512_EXCEL` v1.0.0 reproduce las hojas `Resumen_y_Calculadora` y `Parametros_y_Diseno` del libro aportado.
+- Calcula cargas características y mayoradas, flexión y flecha de largueros, interacción axial-flexión de puntales y amplificación de segundo orden.
+- Incorpora las tablas de tolerancias y holguras de `Tolerancias_UNE15620` como consulta parametrizada.
+- Sus resultados permanecen etiquetados como cálculo preliminar y no convierten los valores de ejemplo del Excel en datos verificados de fabricante.
+
 ## Reglas técnicas no negociables
 
 - No emitir capacidades globales de bastidor, montante, anclaje o losa sin datos y método específicos.
